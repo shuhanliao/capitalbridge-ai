@@ -1,6 +1,6 @@
 # CapitalBridge AI
 
-CapitalBridge AI is a local browser tool for analyzing the reported finances of two listed companies and exploring financing and valuation assumptions. Version 0.2.0 includes financial health, discounted cash flow, a configurable EV/EBITDA multiple comparison, interest-rate stress, and HTML and JSON reports.
+CapitalBridge AI is a local browser tool for analyzing the reported finances of two listed companies and exploring financing and valuation assumptions. Version 0.3.0 includes financial health, discounted cash flow, a configurable EV/EBITDA multiple comparison, interest-rate stress, and HTML and JSON reports.
 
 ## Start on this computer
 
@@ -46,3 +46,7 @@ The two cases use FY2025 financial statement facts from SEC filings. See [data s
 ### Explain a change in enterprise value
 
 Select Combined downside and open Valuation. The bridge compares the current inputs to the base preset. It evaluates every subset of the changed DCF inputs (at most 32 valuations for five inputs) and averages each input’s marginal change over all switch orders. HTML and JSON exports include the bridge. If a mixed set of assumptions makes the perpetuity undefined, both endpoint reports remain available and the bridge explains the missing decomposition. Contributions describe this model and the two endpoints.
+
+### Run a case with your own financial data
+
+Open Coverage stress lab at /stress. Start from a synthetic template and edit its JSON. Use the same annual period for operating income and interest expense. Repricing debt is the principal assumed exposed for the full year. Supply the data source, unit and target coverage. The dashboard reports 20 joint rate/income shocks and the rate shock at equality for four income conditions. The JSON download includes the inputs, unrounded decimal results and version. Inputs stay in the current request on the loopback server. Missing values, unknown fields and duplicate keys produce input errors. USD, USD thousands and USD millions are supported. Limits are one trillion per input amount and six decimal places. The import applies to interest-coverage stress. The DCF module retains its two dated public cases.

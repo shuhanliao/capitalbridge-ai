@@ -65,7 +65,7 @@ def main():
         run([python, "tools/smoke.py"], evidence / "06-local-launch-and-export.log", env)
         run([python, "tools/replay.py", "--out", str(evidence / "replay")], evidence / "07-replay.log", env)
     record = {
-        "version": "0.2.0",
+        "version": "0.3.0",
         "revision": revision,
         "start_utc": started,
         "finish_utc": datetime.now(timezone.utc).isoformat(),

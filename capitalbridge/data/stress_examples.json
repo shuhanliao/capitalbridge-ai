@@ -1,0 +1,5 @@
+{
+  "service": {"name":"Service example","source":"Synthetic operating example","unit":"USD thousands","operating_income":900,"interest_expense":150,"repricing_debt":6000,"target":3},
+  "manufacturing": {"name":"Factory example","source":"Synthetic operating example","unit":"USD millions","operating_income":3,"interest_expense":0.8,"repricing_debt":12,"target":3},
+  "loss": {"name":"Loss-making example","source":"Synthetic boundary example","unit":"USD","operating_income":-50000,"interest_expense":0,"repricing_debt":0,"target":2}
+}

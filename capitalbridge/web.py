@@ -1,6 +1,10 @@
 """Loopback-only presentation of the analysis engine and exports."""
 
 from pathlib import Path
+import json
+from decimal import Decimal
+
+from .stress import read_case, evaluate, SHOCKS
 
 from flask import Flask, Response, jsonify, render_template, request
 
@@ -73,3 +77,24 @@ def dashboard(format_name=None):
         result=data, specs=INPUTS, raw=raw, source=source, errors=errors, labels=METRIC_LABELS,
         presets=PRESETS, preset=preset, params=params, version=__version__, fred_url=FRED_URL,
     ), 400 if errors else 200
+
+
+@app.route("/stress", methods=["GET", "POST"])
+def stress_lab():
+    examples = json.loads((Path(__file__).parent / "data" / "stress_examples.json").read_text(encoding="utf-8"))
+    raw = request.form.get("case_json", "") if request.method == "POST" else json.dumps(
+        examples.get(request.args.get("example"), examples["service"]), indent=2)
+    error, result = None, None
+    try:
+        case = read_case(raw)
+        result = evaluate(case)
+    except ValueError as exc:
+        error = str(exc)
+    if request.form.get("export") == "json":
+        if error:
+            return jsonify(error=error), 400
+        response = jsonify(version=__version__, inputs={key: str(value) if isinstance(value, Decimal) else value for key, value in case.items()}, results=result)
+        response.headers["Content-Disposition"] = 'attachment; filename="coverage-stress.json"'
+        return response
+    return render_template("stress.html", raw=raw, result=result, error=error,
+                           examples=examples, shocks=SHOCKS), 400 if error else 200
