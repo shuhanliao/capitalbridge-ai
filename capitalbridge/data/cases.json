@@ -1,0 +1,34 @@
+[
+  {
+    "id": "hd", "ticker": "HD", "name": "The Home Depot",
+    "fiscal_year": 2025, "period_end": "2026-02-01", "previous_period_end": "2025-02-02",
+    "filing": "https://www.sec.gov/Archives/edgar/data/354950/000162828026019436/hd-20260201.htm",
+    "accession": "0001628280-26-019436",
+    "note": "FY2024 contained 53 weeks. The growth rate compares the reported totals without normalizing that extra week. The operating cash flow change reflects timing and working-capital effects.",
+    "sales": 164683, "previous_sales": 159514, "ebit": 20890, "net_income": 14156,
+    "cfo": 16325, "previous_cfo": 19810, "capex": 3679, "depreciation": 4121,
+    "cash": 1389, "short_investments": 0, "receivables": 5597, "inventory": 25817,
+    "current_assets": 34391, "current_liabilities": 32424, "assets": 105095,
+    "short_debt": 4464, "current_debt": 4967, "long_debt": 46341,
+    "equity": 12813, "interest": 2412,
+    "da_note": "Cash flow statement depreciation and amortization, including intangible amortization (3,514 + 607).",
+    "interest_note": "Interest expense in the consolidated statement of earnings.",
+    "treasury_yield_pct": 4.26, "treasury_observation": "2026-01-30"
+  },
+  {
+    "id": "low", "ticker": "LOW", "name": "Lowe’s Companies",
+    "fiscal_year": 2025, "period_end": "2026-01-30", "previous_period_end": "2025-01-31",
+    "filing": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000029/low-20260130.htm",
+    "accession": "0000060667-26-000029",
+    "note": "Year-end book equity is negative. The dashboard suppresses debt-to-equity in this case and still reports debt to assets. FY2025 includes acquisitions, limiting like-for-like growth interpretation.",
+    "sales": 86286, "previous_sales": 83674, "ebit": 10153, "net_income": 6654,
+    "cfo": 9864, "previous_cfo": 9625, "capex": 2213, "depreciation": 2194,
+    "cash": 982, "short_investments": 370, "receivables": 1090, "inventory": 17300,
+    "current_assets": 20955, "current_liabilities": 19463, "assets": 54144,
+    "short_debt": 0, "current_debt": 2431, "long_debt": 37490,
+    "equity": -9917, "interest": 1471,
+    "da_note": "Depreciation and amortization in the consolidated statement of cash flows.",
+    "interest_note": "Interest expense, net of amount capitalized, in the interest discussion under Item 7. Interest income is excluded from this field.",
+    "treasury_yield_pct": 4.26, "treasury_observation": "2026-01-30"
+  }
+]

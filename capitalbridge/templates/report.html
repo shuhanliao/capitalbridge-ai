@@ -1,0 +1,51 @@
+{% from "macros.html" import metric_rows, forecasts, heatmap, signals, multiples %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ case.ticker }} financing scenario | CapitalBridge AI</title>
+  <style>{{ styles|safe }}</style>
+</head>
+<body class="export">
+<main>
+  <p class="context">CapitalBridge AI {{ version }} / FY{{ case.fiscal_year }}</p>
+  <h1>{{ case.name }}</h1>
+  <p class="subtitle">{{ preset }} · Fiscal year ended {{ case.period_end }} · USD millions unless shown otherwise</p>
+  <section>
+    <h2>Reported financial health</h2>
+    <div class="table-scroll"><table><thead><tr><th scope="col">Metric</th><th scope="col">Value</th><th scope="col">Method</th></tr></thead>
+    <tbody>{{ metric_rows(result.metrics, labels, labels.keys()) }}</tbody></table></div>
+    <p>{{ case.note }}</p>
+  </section>
+  <section>
+    <h2>Scenario inputs</h2>
+    <table><thead><tr><th scope="col">Input</th><th scope="col">Amount</th></tr></thead>
+    <tbody>{% for spec in specs %}<tr><th scope="row">{{ spec.label }}</th><td>{{ result.inputs[spec.key]|value(spec.unit) }}</td></tr>{% endfor %}</tbody></table>
+    <p>{{ result.multiple_source }}</p>
+  </section>
+  <section>
+    <h2>Valuation</h2>
+    <p>Enterprise value {{ result.valuation.enterprise_value|value('USD m', 2) }}. Indicative equity value {{ result.valuation.equity_value|value('USD m', 2) }}.</p>
+    <p>Present value of years 1 to 5 {{ result.valuation.explicit_pv|value('USD m', 2) }}. Terminal present value {{ result.valuation.terminal_pv|value('USD m', 2) }}. Net debt deduction {{ result.valuation.net_debt|value('USD m', 2) }}.</p>
+    <div class="table-scroll">{{ forecasts(result.valuation) }}</div>
+    <div class="table-scroll">{{ heatmap(result.valuation) }}</div>
+    <h3>Multiple comparison</h3>
+    <p>Operating income plus cash-flow D&amp;A equals {{ result.valuation.ebitda|value('USD m', 0) }}. The multiple range uses the selected input and two turns on either side, floored at 0.1×.</p>
+    <div class="table-scroll">{{ multiples(result.valuation) }}</div>
+  </section>
+  <section>
+    <h2>Financing risk</h2>
+    <p>Debt assumed to reprice {{ result.credit.repricing_debt|value('USD m', 2) }}. Additional annual interest {{ result.credit.extra_interest|value('USD m', 2) }}. Stressed interest coverage {{ result.credit.stressed_coverage|value('×', 2) }}.</p>
+    <div class="table-scroll">{{ signals(result.credit) }}</div>
+  </section>
+  <section>
+    <h2>Source and scope</h2>
+    <p><a href="{{ case.filing }}">SEC Form 10-K, accession {{ case.accession }}</a>. Fiscal data come from the issuer's balance sheets, income statements, cash flow statements and related disclosures.</p>
+    <p>{{ case.da_note }} {{ case.interest_note }}</p>
+    <p><a href="{{ result.treasury_source }}">FRED DGS10</a>. Observed {{ case.treasury_yield_pct|value('%', 2) }} on {{ case.treasury_observation }}. The rate is context for the scenario and is separate from the assumed WACC.</p>
+    <p>Cash and cash equivalents are deducted in the net debt bridge. Debt excludes separately reported operating lease liabilities. Estimates reflect the entered assumptions. The rules provide review signals for the listed-company scenario. SME applicability, financing outcomes and workflow effects require independent validation.</p>
+  </section>
+</main>
+</body>
+</html>

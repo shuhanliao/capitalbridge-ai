@@ -1,0 +1,10 @@
+CapitalBridge AI imports these runtime libraries. See the accompanying license texts.
+
+Flask 3.1.3 | BSD-3-Clause
+Werkzeug 3.1.9 | BSD-3-Clause
+Jinja2 3.1.6 | BSD-3-Clause
+itsdangerous 2.2.0 | BSD-3-Clause
+MarkupSafe 3.0.4 | BSD-3-Clause
+click 8.5.1 | BSD-3-Clause
+blinker 1.9.0 | MIT
+Colorama 0.4.6 | BSD-3-Clause | Windows only

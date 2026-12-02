@@ -1,0 +1,143 @@
+{% from "macros.html" import metric_rows, forecasts, heatmap, signals, multiples %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ case.ticker }} analysis | CapitalBridge AI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body>
+<a class="skip" href="#main">Skip to analysis</a>
+<header class="masthead">
+  <div class="masthead-inner">
+    <a class="wordmark" href="{{ url_for('dashboard') }}">CapitalBridge AI</a>
+    <nav aria-label="Analysis sections">
+      <a href="#health">Financial health</a><a href="#valuation">Valuation</a>
+      <a href="#financing">Financing risk</a><a href="#sources">Sources &amp; report</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <section class="intro" aria-labelledby="title">
+    <div>
+      <p class="context">{{ case.ticker }} / FY{{ case.fiscal_year }} / USD millions</p>
+      <h1 id="title">{{ case.name }}</h1>
+      <p class="subtitle">{{ presets[preset][0] }} · Fiscal year ended {{ case.period_end }}</p>
+    </div>
+    {% if result %}
+    <div class="actions">
+      <a class="button solid" href="{{ url_for('dashboard', format_name='html', **params) }}">Download report</a>
+      <a class="button" href="{{ url_for('dashboard', format_name='json', **params) }}">Download JSON</a>
+    </div>
+    {% endif %}
+  </section>
+
+  <div class="workspace">
+    <aside aria-labelledby="scenario-title">
+      <h2 id="scenario-title">Scenario inputs</h2>
+      <form action="{{ url_for('dashboard') }}" method="get">
+        <label for="case">Company</label>
+        <select id="case" name="case">{% for id, company in cases.items() %}<option value="{{ id }}" {{ 'selected' if id == case.id else '' }}>{{ company.name }} ({{ company.ticker }})</option>{% endfor %}</select>
+        <div class="presets">
+          {% for id, setting in presets.items() %}
+          <a class="{{ 'active' if id == preset else '' }}" {{ 'aria-current=true' if id == preset else '' }} href="{{ url_for('dashboard', case=case.id, preset=id) }}">{{ setting[0] }}</a>
+          {% endfor %}
+        </div>
+        <input type="hidden" name="preset" value="{{ preset }}">
+        {% for spec in specs %}
+        <label for="{{ spec.key }}">{{ spec.label }}</label>
+        <div class="field"><input id="{{ spec.key }}" name="{{ spec.key }}" required type="number" step="any" min="{{ spec.minimum }}" max="{{ spec.maximum }}" value="{{ raw[spec.key] }}" aria-describedby="hint-{{ spec.key }}"><span aria-hidden="true">{{ spec.unit }}</span></div>
+        <p class="hint" id="hint-{{ spec.key }}">{{ spec.hint }}</p>
+        {% if spec.key == 'multiple' %}
+        <label for="multiple_source">Comparable source (optional)</label>
+        <input id="multiple_source" name="multiple_source" maxlength="180" value="{{ source }}" placeholder="Company, date, source">
+        {% endif %}
+        {% endfor %}
+        <button class="button solid apply" type="submit">Recalculate</button>
+      </form>
+    </aside>
+
+    <div class="reports">
+      {% if errors %}
+      <section class="error" role="alert" aria-label="Input errors">
+        <h2>Check your scenario inputs</h2>
+        <ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+      </section>
+      {% endif %}
+      {% if result %}
+      <section id="health" aria-labelledby="health-title">
+        <div class="section-heading"><h2 id="health-title">Financial health</h2><span>Reported results</span></div>
+        <dl class="measure-strip">
+          {% for key in ['sales_growth','cash_flow','debt_assets','interest_coverage'] %}
+          {% set label, formula, unit = labels[key] %}
+          <div><dt>{{ label }}</dt><dd>{{ result.metrics[key]|value(unit, 0 if unit == 'USD m' else 2) }}</dd></div>
+          {% endfor %}
+        </dl>
+        <div class="trend">
+          <h3>Operating cash flow</h3>
+          {% set scale = [case.cfo, case.previous_cfo]|max %}
+          {% for period, amount in [(case.fiscal_year - 1, case.previous_cfo), (case.fiscal_year, case.cfo)] %}
+          <div class="bar-row"><span>FY{{ period }}</span><span class="track"><span class="fill {{ 'prior' if loop.first else '' }}" style="width: {{ (amount / scale * 100)|round(2) }}%"></span></span><strong class="num">{{ amount|value('', 0) }}</strong></div>
+          {% endfor %}
+          <p class="hint">{{ case.note }}</p>
+        </div>
+        <details class="table-detail">
+          <summary>Show metric formulas</summary>
+          <div class="table-scroll"><table><thead><tr><th scope="col">Metric</th><th scope="col">Value</th><th scope="col">Method</th></tr></thead><tbody>{{ metric_rows(result.metrics, labels, labels.keys()) }}</tbody></table></div>
+        </details>
+      </section>
+
+      <section id="valuation" aria-labelledby="valuation-title">
+        <div class="section-heading"><h2 id="valuation-title">Valuation</h2><span>Five-year DCF</span></div>
+        <dl class="measure-strip compact">
+          <div><dt>Enterprise value</dt><dd>{{ result.valuation.enterprise_value|value('USD m', 0) }}</dd></div>
+          <div><dt>Indicative equity value</dt><dd>{{ result.valuation.equity_value|value('USD m', 0) }}</dd></div>
+          <div><dt>Net debt deduction</dt><dd>{{ result.valuation.net_debt|value('USD m', 0) }}</dd></div>
+        </dl>
+        <div class="table-scroll">{{ heatmap(result.valuation) }}</div>
+        <p class="hint">N/A appears where the rate cannot support the terminal growth assumption.</p>
+        <details class="table-detail">
+          <summary>Show annual cash flow forecast</summary>
+          <div class="table-scroll">{{ forecasts(result.valuation) }}</div>
+        </details>
+        <h3>Multiple comparison</h3>
+        <p class="hint">{{ result.multiple_source }}</p>
+        <div class="table-scroll">{{ multiples(result.valuation) }}</div>
+        <details class="table-detail">
+          <summary>Compare reported operating metrics with {{ peer.name }}</summary>
+          <div class="table-scroll"><table>
+            <thead><tr><th scope="col">FY2025 metric</th><th scope="col">{{ case.ticker }}</th><th scope="col">{{ peer.ticker }}</th></tr></thead>
+            <tbody>{% for key in ['operating_margin','current_ratio','quick_ratio','debt_assets','interest_coverage'] %}
+            <tr><th scope="row">{{ labels[key][0] }}</th><td class="num">{{ result.metrics[key]|value(labels[key][2]) }}</td><td class="num">{{ peer_metrics[key]|value(labels[key][2]) }}</td></tr>{% endfor %}</tbody>
+          </table></div>
+        </details>
+      </section>
+
+      <section id="financing" aria-labelledby="financing-title">
+        <div class="section-heading"><h2 id="financing-title">Financing risk</h2><span>Scenario signals</span></div>
+        <dl class="measure-strip compact">
+          <div><dt>Interest coverage</dt><dd>{{ result.metrics.interest_coverage|value('×') }}</dd></div>
+          <div><dt>Stressed coverage</dt><dd>{{ result.credit.stressed_coverage|value('×') }}</dd></div>
+          <div><dt>Additional interest</dt><dd>{{ result.credit.extra_interest|value('USD m', 1) }}</dd></div>
+        </dl>
+        <div class="table-scroll">{{ signals(result.credit) }}</div>
+        <p class="hint">Review thresholds are illustrative. A flag calls for follow-up and carries no credit rating or approval decision.</p>
+      </section>
+      {% endif %}
+
+      <section id="sources" aria-labelledby="sources-title">
+        <div class="section-heading"><h2 id="sources-title">Sources &amp; report</h2></div>
+        <div class="source-note">
+          <p><a href="{{ case.filing }}">SEC Form 10-K for {{ case.name }}</a> · Filing {{ case.accession }}</p>
+          <p><a href="{{ fred_url }}">FRED 10-year Treasury series</a> · {{ case.treasury_yield_pct|value('%') }} on {{ case.treasury_observation }}. Reference data only.</p>
+          <p>These listed-company examples support calculation checks. Use with private companies requires validation with suitable data and users.</p>
+          {% if result %}<a class="button" href="{{ url_for('dashboard', format_name='html', **params) }}">Download report</a>{% endif %}
+        </div>
+      </section>
+    </div>
+  </div>
+  <footer>CapitalBridge AI {{ version }} · Local analysis</footer>
+</main>
+</body>
+</html>
