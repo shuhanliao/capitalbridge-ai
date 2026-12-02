@@ -1,5 +1,12 @@
 # CapitalBridge AI
 
+## Software citation
+
+Liao, S. (2026). *CapitalBridge AI v0.3.0* (Version 0.3.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.24746889](https://doi.org/10.5281/zenodo.24746889)
+
+The [official GitHub repository](https://github.com/shuhanliao/capitalbridge-ai) hosts the development history. The [v0.3.0 release](https://github.com/shuhanliao/capitalbridge-ai/releases/tag/v0.3.0) and the Zenodo record distribute the source ZIP, offline bundle and SHA-256 manifest.
+
+
 CapitalBridge AI is a local browser tool for analyzing the reported finances of two listed companies and exploring financing and valuation assumptions. Version 0.3.0 includes financial health, discounted cash flow, a configurable EV/EBITDA multiple comparison, interest-rate stress, and HTML and JSON reports.
 
 ## Start on this computer
@@ -41,7 +48,7 @@ The wheel bundle uses CPython 3.12 builds for Windows and macOS on x64/Arm64, an
 
 The two cases use FY2025 financial statement facts from SEC filings. See [data sources and field notes](capitalbridge/data/SOURCES.md). The five-year discounted cash flow assumes stable expense and investment ratios. The displayed multiple defaults to an illustrative input, and the two issuers are an operating peer comparison. The interest-rate stress uses user-entered repricing exposure. This version has no credit scoring model or bank-account integration. Listed-company results describe these cases, and SME applicability remains to be validated.
 
-[Third-party notices](third_party/NOTICE.txt) cover the included libraries. Publication metadata and distribution terms for the original project are subject to the applicable rights review.
+[Third-party notices](third_party/NOTICE.txt) cover the included libraries. The original project materials are available for public download with all rights reserved. Third-party components retain their respective licenses.
 
 ### Explain a change in enterprise value
 
