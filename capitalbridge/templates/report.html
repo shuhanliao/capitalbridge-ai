@@ -30,6 +30,7 @@
     <p>Present value of years 1 to 5 {{ result.valuation.explicit_pv|value('USD m', 2) }}. Terminal present value {{ result.valuation.terminal_pv|value('USD m', 2) }}. Net debt deduction {{ result.valuation.net_debt|value('USD m', 2) }}.</p>
     <div class="table-scroll">{{ forecasts(result.valuation) }}</div>
     <div class="table-scroll">{{ heatmap(result.valuation) }}</div>
+    {% include 'valuation_bridge.html' %}
     <h3>Multiple comparison</h3>
     <p>Operating income plus cash-flow D&amp;A equals {{ result.valuation.ebitda|value('USD m', 0) }}. The multiple range uses the selected input and two turns on either side, floored at 0.1×.</p>
     <div class="table-scroll">{{ multiples(result.valuation) }}</div>

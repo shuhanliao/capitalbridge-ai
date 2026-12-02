@@ -96,6 +96,7 @@
           <div><dt>Net debt deduction</dt><dd>{{ result.valuation.net_debt|value('USD m', 0) }}</dd></div>
         </dl>
         <div class="table-scroll">{{ heatmap(result.valuation) }}</div>
+    {% include 'valuation_bridge.html' %}
         <p class="hint">N/A appears where the rate cannot support the terminal growth assumption.</p>
         <details class="table-detail">
           <summary>Show annual cash flow forecast</summary>

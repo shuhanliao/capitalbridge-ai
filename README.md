@@ -1,6 +1,6 @@
 # CapitalBridge AI
 
-CapitalBridge AI is a local browser tool for analyzing the reported finances of two listed companies and exploring financing and valuation assumptions. Version 0.1.0 includes financial health, discounted cash flow, a configurable EV/EBITDA multiple comparison, interest-rate stress, and HTML and JSON reports.
+CapitalBridge AI is a local browser tool for analyzing the reported finances of two listed companies and exploring financing and valuation assumptions. Version 0.2.0 includes financial health, discounted cash flow, a configurable EV/EBITDA multiple comparison, interest-rate stress, and HTML and JSON reports.
 
 ## Start on this computer
 
@@ -42,3 +42,7 @@ The wheel bundle uses CPython 3.12 builds for Windows and macOS on x64/Arm64, an
 The two cases use FY2025 financial statement facts from SEC filings. See [data sources and field notes](capitalbridge/data/SOURCES.md). The five-year discounted cash flow assumes stable expense and investment ratios. The displayed multiple defaults to an illustrative input, and the two issuers are an operating peer comparison. The interest-rate stress uses user-entered repricing exposure. This version has no credit scoring model or bank-account integration. Listed-company results describe these cases, and SME applicability remains to be validated.
 
 [Third-party notices](third_party/NOTICE.txt) cover the included libraries. Publication metadata and distribution terms for the original project are subject to the applicable rights review.
+
+### Explain a change in enterprise value
+
+Select Combined downside and open Valuation. The bridge compares the current inputs to the base preset. It evaluates every subset of the changed DCF inputs (at most 32 valuations for five inputs) and averages each input’s marginal change over all switch orders. HTML and JSON exports include the bridge. If a mixed set of assumptions makes the perpetuity undefined, both endpoint reports remain available and the bridge explains the missing decomposition. Contributions describe this model and the two endpoints.

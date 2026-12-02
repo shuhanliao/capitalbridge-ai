@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from pathlib import Path
 import json
 import math
+from itertools import combinations
 
 
 CASES = {item["id"]: item for item in json.loads(
@@ -171,11 +172,45 @@ def credit_signals(case, a, metrics):
     }
 
 
+DCF_DRIVERS = ("growth", "wacc", "terminal", "tax", "working_capital")
+
+
+def valuation_bridge(case, target):
+    """Allocate the DCF movement from the base preset across changed assumptions."""
+    base = {spec.key: spec.default for spec in INPUTS}
+    drivers = tuple(key for key in DCF_DRIVERS if base[key] != target[key])
+    count = len(drivers)
+    values = {}
+    for size in range(count + 1):
+        for subset in combinations(drivers, size):
+            inputs = {**base, **{key: target[key] for key in subset}}
+            cash = [row["cash_flow"] for row in forecast(case, inputs)]
+            parts = terminal_value(cash, inputs["wacc"], inputs["terminal"])
+            if parts is None:
+                return {"available": False, "reason": "An intermediate combination has terminal growth at or above WACC."}
+            values[frozenset(subset)] = sum(parts)
+
+    contributions = {}
+    for driver in drivers:
+        terms = []
+        for subset, current in values.items():
+            if driver in subset:
+                continue
+            size = len(subset)
+            weight = 1 / (count * math.comb(count - 1, size))
+            terms.append(weight * (values[subset | {driver}] - current))
+        contributions[driver] = math.fsum(terms)
+    change = values[frozenset(drivers)] - values[frozenset()]
+    return {"available": True, "base_value": values[frozenset()], "change": change,
+            "contributions": contributions, "evaluations": len(values),
+            "residual": change - math.fsum(contributions.values())}
+
+
 def analyze(case, assumptions, multiple_source=""):
     metrics = measures(case)
     return {
         "case": case, "inputs": assumptions, "metrics": metrics, "valuation": valuation(case, assumptions),
         "credit": credit_signals(case, assumptions, metrics),
         "multiple_source": multiple_source or "Illustrative scenario assumption. No market multiple is supplied.",
-        "treasury_source": FRED_URL,
+        "treasury_source": FRED_URL, "valuation_bridge": valuation_bridge(case, assumptions),
     }

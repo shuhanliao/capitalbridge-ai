@@ -1,0 +1,14 @@
+<h3>Change from base valuation</h3>
+{% set bridge = result.valuation_bridge %}
+{% if not bridge.available %}
+<p>{{ bridge.reason }}</p>
+{% elif bridge.contributions %}
+<p>Enterprise value changes by {{ bridge.change|value('USD m') }}. Each contribution averages the effect of switching that assumption over all possible orders.</p>
+<table><thead><tr><th>Assumption</th><th>Contribution (USD m)</th></tr></thead><tbody>
+{% for spec in specs if spec.key in bridge.contributions %}
+<tr><th scope="row">{{ spec.label }}</th><td>{{ bridge.contributions[spec.key]|value }}</td></tr>
+{% endfor %}
+</tbody></table>
+{% else %}
+<p>The valuation assumptions match the base case.</p>
+{% endif %}
